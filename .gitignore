@@ -1,1 +1,3 @@
-node_modules/\noutbox/\n*.db
+node_modules/
+outbox/
+*.db
