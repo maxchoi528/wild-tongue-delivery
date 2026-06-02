@@ -1,0 +1,53 @@
+name: Patreon Delivery
+
+on:
+  # 定时触发
+  schedule:
+    - cron: '0 */6 * * *'   # 每6小时：检查新会员
+    - cron: '0 2 * * *'     # 每天 UTC 2:00 = 北京时间 10:00：发每日一章
+  # 手动触发（GitHub 网页上点按钮）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '运行模式'
+        required: true
+        default: 'check'
+        type: choice
+        options:
+          - check    # 检查新会员
+          - daily    # 每日一章
+          - both     # 两个都跑
+
+jobs:
+  delivery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm install --omit=dev
+      
+      - name: Check new members
+        if: ${{ github.event.schedule == '0 */6 * * *' || github.event.inputs.mode == 'check' || github.event.inputs.mode == 'both' }}
+        run: node check-members.js
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_PASS: ${{ secrets.GMAIL_PASS }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+      
+      - name: Daily chapter send
+        if: ${{ github.event.schedule == '0 2 * * *' || github.event.inputs.mode == 'daily' || github.event.inputs.mode == 'both' }}
+        run: node daily-send.js
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_PASS: ${{ secrets.GMAIL_PASS }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}

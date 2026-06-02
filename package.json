@@ -1,0 +1,9 @@
+{
+  "name": "wild-tongue-delivery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Patreon automatic chapter delivery for Wild Tongue",
+  "dependencies": {
+    "nodemailer": "^6.9.0"
+  }
+}
